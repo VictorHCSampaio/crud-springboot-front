@@ -1,0 +1,77 @@
+<app-panel-shell titulo="Adicionar Novo Produto" logo="fa-plus-circle">
+  <form [formGroup]="form" (ngSubmit)="salvar()">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="descricao">Descrição</label>
+        <input
+          type="text"
+          id="descricao"
+          formControlName="descricao"
+          placeholder="Ex: Notebook Dell"
+          required
+        />
+      </div>
+      <div class="form-group">
+        <label for="preco">Preço (R$)</label>
+        <input
+          type="number"
+          id="preco"
+          formControlName="preco"
+          step="0.01"
+          placeholder="Ex: 3500.00"
+          required
+        />
+      </div>
+      <div class="form-group">
+        <label for="categoria">Categoria</label>
+        <input
+          type="text"
+          id="categoria"
+          formControlName="categoria"
+          placeholder="Ex: Eletrônicos"
+        />
+      </div>
+      <div class="form-group">
+        <label for="qtd_estoque">Estoque Atual</label>
+        <input type="number" id="qtd_estoque" formControlName="qtd_estoque" placeholder="Ex: 50" />
+      </div>
+      <div class="form-group">
+        <label for="fornecedor">Fornecedor</label>
+        <input
+          type="text"
+          id="fornecedor"
+          formControlName="fornecedor"
+          placeholder="Ex: Dell Brasil"
+        />
+      </div>
+      <div class="form-group">
+        <label for="tipo">Tipo</label>
+        <input type="text" id="tipo" formControlName="tipo" placeholder="Ex: Computador" />
+      </div>
+      <div class="form-group">
+        <label for="qtd_entrada">Quantidade de Entrada</label>
+        <input type="number" id="qtd_entrada" formControlName="qtd_entrada" placeholder="Ex: 50" />
+      </div>
+      <div class="form-group">
+        <label for="marca">Marca</label>
+        <input type="text" id="marca" formControlName="marca" placeholder="Ex: Dell" />
+      </div>
+      <div class="form-group">
+        <label for="cor">Cor</label>
+        <input type="text" id="cor" formControlName="cor" placeholder="Ex: Prata" />
+      </div>
+    </div>
+
+    <app-imagem-produto-campo
+      [valor]="form.controls.imagemUrl.value"
+      (valorChange)="form.controls.imagemUrl.setValue($event)"
+    />
+
+    <div class="form-actions">
+      <a routerLink="/admin" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save"></i> Salvar Produto
+      </button>
+    </div>
+  </form>
+</app-panel-shell>

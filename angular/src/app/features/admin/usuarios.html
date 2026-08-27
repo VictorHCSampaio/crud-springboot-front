@@ -1,0 +1,48 @@
+<app-panel-shell titulo="Usuários (Admin)" icone="fa-users-cog">
+  <a acoes routerLink="/admin" class="btn btn-secondary">Estoque</a>
+  <a acoes routerLink="/loja" class="btn btn-secondary">Loja</a>
+
+  <p class="store-subtitle">
+    Promova ou rebaixe usuários manualmente. Cadastro público sempre cria USER.
+  </p>
+  <p class="login-message" [class.success-message]="sucesso()" aria-live="polite">
+    {{ mensagem() }}
+  </p>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Usuário</th>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Role</th>
+          <th>Ativo</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (usuario of usuarios(); track usuario.id) {
+          <tr>
+            <td>{{ usuario.id }}</td>
+            <td>{{ usuario.username }}</td>
+            <td>{{ usuario.nome }}</td>
+            <td>{{ usuario.email }}</td>
+            <td>
+              <app-badge [tipo]="usuario.role === 'ADMIN' ? 'info' : 'success'">
+                {{ usuario.role }}
+              </app-badge>
+            </td>
+            <td>{{ usuario.enabled ? 'Sim' : 'Não' }}</td>
+            <td>
+              <button type="button" class="btn btn-secondary" (click)="alterarRole(usuario)">
+                Tornar {{ alvo(usuario) }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-panel-shell>

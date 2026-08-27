@@ -1,0 +1,40 @@
+<app-store-shell>
+  <app-panel-shell titulo="Checkout" icone="fa-credit-card">
+    <a acoes routerLink="/carrinho" class="btn btn-secondary">Voltar ao carrinho</a>
+
+    <p class="store-subtitle" style="text-align: left">
+      Você será redirecionado ao Mercado Pago para concluir o pagamento com segurança.
+    </p>
+
+    @if (cart.vazio()) {
+      <app-empty-state mensagem="Carrinho vazio." />
+    } @else {
+      <ul class="checkout-list">
+        @for (item of cart.itens(); track item.produtoId) {
+          <li>
+            {{ item.quantidade }}x {{ item.descricao }} —
+            {{ formatBRL(item.preco * item.quantidade) }}
+          </li>
+        }
+      </ul>
+      <p class="product-price">Total: {{ formatBRL(cart.total()) }}</p>
+    }
+
+    <app-alert-message [texto]="erro()" />
+
+    <div class="form-actions" style="justify-content: flex-start">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="cart.vazio() || processando()"
+        (click)="pagar()"
+      >
+        @if (processando()) {
+          Criando pagamento...
+        } @else {
+          <i class="fas fa-lock"></i> Pagar com Mercado Pago
+        }
+      </button>
+    </div>
+  </app-panel-shell>
+</app-store-shell>

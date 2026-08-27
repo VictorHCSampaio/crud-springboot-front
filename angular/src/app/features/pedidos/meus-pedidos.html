@@ -1,0 +1,36 @@
+<app-store-shell>
+  <app-panel-shell titulo="Meus pedidos" icone="fa-receipt">
+    <a acoes routerLink="/loja" class="btn btn-secondary"><i class="fas fa-store"></i> Loja</a>
+
+    <app-alert-message [texto]="erro()" />
+
+    @if (carregado() && pedidos().length === 0) {
+      <app-empty-state mensagem="Você ainda não tem pedidos." />
+    } @else if (pedidos().length > 0) {
+      <app-table-responsive>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th>Criado em</th>
+              <th>Itens</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pedido of pedidos(); track pedido.id) {
+              <tr>
+                <td>#{{ pedido.id }}</td>
+                <td><app-badge [tipo]="cor(pedido.status)">{{ pedido.status }}</app-badge></td>
+                <td>{{ formatBRL(pedido.total) }}</td>
+                <td>{{ data(pedido.criadoEm) }}</td>
+                <td>{{ itens(pedido) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </app-table-responsive>
+    }
+  </app-panel-shell>
+</app-store-shell>

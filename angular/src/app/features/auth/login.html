@@ -1,0 +1,30 @@
+<app-auth-shell titulo="Entrar" subtitulo="Acesse sua conta para comprar">
+  <form class="login-form" [formGroup]="form" (ngSubmit)="entrar()">
+    <div class="form-group">
+      <label for="usuario">Usuário</label>
+      <input id="usuario" formControlName="username" type="text" placeholder="Digite seu usuário" required />
+    </div>
+
+    <div class="form-group">
+      <label for="senha">Senha</label>
+      <input id="senha" formControlName="password" type="password" placeholder="Digite sua senha" required />
+    </div>
+
+    <p class="login-message" [class.success-message]="sucesso()" aria-live="polite">
+      {{ mensagem() }}
+    </p>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-lock-open"></i> Entrar</button>
+  </form>
+
+  <p authLinks class="auth-link-wrapper">
+    Ainda não tem conta?
+    <a routerLink="/cadastro" class="auth-link">Criar conta</a>
+  </p>
+  <p authLinks class="auth-link-wrapper">
+    Esqueceu a senha?
+    <a routerLink="/resetar-senha" class="auth-link">Resetar senha</a>
+  </p>
+  <p authLinks class="auth-link-wrapper">
+    <a routerLink="/loja" class="auth-link">Voltar à loja</a>
+  </p>
+</app-auth-shell>

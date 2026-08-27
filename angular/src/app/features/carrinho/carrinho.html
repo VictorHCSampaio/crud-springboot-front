@@ -1,0 +1,60 @@
+<app-store-shell>
+  <app-panel-shell titulo="Carrinho" icone="fa-shopping-cart">
+    <a acoes routerLink="/loja" class="btn btn-secondary">
+      <i class="fas fa-store"></i> Continuar comprando
+    </a>
+
+    @if (cart.vazio()) {
+      <app-empty-state mensagem="Seu carrinho está vazio." />
+    } @else {
+      <app-table-responsive>
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Preço</th>
+              <th>Qtd</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of cart.itens(); track item.produtoId) {
+              <tr>
+                <td>{{ item.descricao }}</td>
+                <td>{{ formatBRL(item.preco) }}</td>
+                <td>
+                  <input
+                    #qtd
+                    type="number"
+                    min="1"
+                    style="width: 80px"
+                    [value]="item.quantidade"
+                    (change)="alterarQuantidade(item.produtoId, qtd)"
+                  />
+                </td>
+                <td>{{ formatBRL(item.preco * item.quantidade) }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    (click)="cart.remover(item.produtoId)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </app-table-responsive>
+
+      <div class="form-actions">
+        <p class="product-price">Total: {{ formatBRL(cart.total()) }}</p>
+        <button type="button" class="btn btn-primary" (click)="finalizar()">
+          <i class="fas fa-credit-card"></i> Finalizar compra
+        </button>
+      </div>
+    }
+  </app-panel-shell>
+</app-store-shell>

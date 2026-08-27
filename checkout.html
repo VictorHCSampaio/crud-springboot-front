@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" href="./images/logo.jpg">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="styles/global.css">
+    <script src="scripts/config.js"></script>
+    <script src="scripts/auth_service.js"></script>
+    <script src="scripts/cart_service.js"></script>
+    <script src="scripts/site_header.js"></script>
+    <script>
+        if (!requireFullAuth("checkout.html")) { /* redirect */ }
+    </script>
+</head>
+<body class="store-page">
+<div id="siteHeader"></div>
+
+<main class="store-main">
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-credit-card"></i> Checkout</h1>
+            <div class="header-actions">
+                <a href="carrinho.html" class="btn btn-secondary">Voltar ao carrinho</a>
+            </div>
+        </header>
+        <p class="store-subtitle" style="text-align:left;">Você será redirecionado ao Mercado Pago para concluir o pagamento com segurança.</p>
+        <div id="checkoutSummary"></div>
+        <p id="checkoutMessage" class="login-message" aria-live="polite"></p>
+        <div class="form-actions" style="justify-content:flex-start;">
+            <button type="button" id="payBtn" class="btn btn-primary"><i class="fas fa-lock"></i> Pagar com Mercado Pago</button>
+        </div>
+    </div>
+</main>
+
+<script>renderSiteHeader();</script>
+<script src="scripts/script_checkout.js"></script>
+</body>
+</html>

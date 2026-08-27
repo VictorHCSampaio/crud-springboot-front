@@ -1,108 +1,80 @@
-# CRUD Produtos — Frontend
+# Loja Online — Frontend
 
-## Sobre o Projeto
+Interface web da loja online (vitrine pública + área admin), em **Angular 21**,
+consumindo o backend Spring Boot em `https://localhost:8443`.
 
-Interface web para gerenciamento de um estoque de produtos, consumindo a API REST do backend [crud-springboot](https://github.com/seu-usuario/crud-springboot).
+## Fluxo do cliente
 
-A aplicação cobre o fluxo completo: cadastro, login com autenticação de dois fatores (2FA via TOTP), recuperação de senha por e-mail e operações de CRUD de produtos.
+1. Abrir `/loja` (público)
+2. Navegar / adicionar ao carrinho (localStorage)
+3. No checkout: login + 2FA (mesmo fluxo de cadastro/login existente)
+4. Pagamento via Mercado Pago Checkout Pro
+5. Acompanhar em `/meus-pedidos`
 
-> **Este frontend não precisa de um servidor próprio.** Ele é servido automaticamente pelo Spring Boot em `https://localhost:8443`. Basta subir o backend e acessar a URL.
+## Área admin
 
----
+- `/admin` — CRUD de produtos (só `ROLE_ADMIN`), com upload da foto do produto
+- Foto: o formulário aceita JPG/PNG/WEBP, redimensiona para no máx. 800px de lado
+  e envia como data URL base64 no campo `imagemUrl` (coluna `produtos.imagem_url`).
+  Requer a migração `docs/sql/V3_imagem_produto.sql` do backend.
+- `/admin/usuarios` — promover/rebaixar usuários manualmente
+- Cadastro público **nunca** cria admin
 
-## Tecnologias Utilizadas
+## Rotas
 
-| Tecnologia | Descrição |
+| Rota | Função |
 |---|---|
-| HTML5 | Estrutura das páginas |
-| CSS3 | Estilização e layout responsivo (`styles/global.css`) |
-| JavaScript (ES6+) | Lógica e integração com a API via `fetch` |
-| Fetch API | Comunicação com o backend |
+| `/loja` | Vitrine pública |
+| `/produto/:id` | Detalhe |
+| `/carrinho` / `/checkout` | Carrinho e pagamento |
+| `/pagamento/sucesso`, `/pagamento/pendente`, `/pagamento/falha` | Retorno do Mercado Pago |
+| `/meus-pedidos` | Histórico |
+| `/cadastro` / `/login` / `/2fa` / `/resetar-senha` | Auth + LGPD |
+| `/privacidade` | Política de privacidade |
+| `/admin` | Admin estoque |
+| `/admin/produtos/novo` / `/admin/produtos/:id/editar` | Cadastro e edição de produto |
+| `/admin/usuarios` | Admin usuários |
 
-> Projeto 100% vanilla — sem frameworks, sem bundlers, sem dependências externas.
-
----
-
-## Estrutura de Arquivos
-
-```
-crud-springboot-front/
-├── index.html              ← Listagem de produtos (página inicial autenticada)
-├── login.html              ← Login
-├── register.html           ← Cadastro de usuário
-├── 2fa.html                ← Validação TOTP (2FA)
-├── resetpassword.html      ← Recuperação de senha
-├── addproduct.html         ← Adicionar produto
-├── edit.html               ← Editar produto
-├── scripts/
-│   ├── config.js           ← Configuração central (URL do backend)
-│   ├── auth_service.js     ← Funções compartilhadas de autenticação
-│   ├── script_login.js
-│   ├── script_register.js
-│   ├── script_2fa.js
-│   ├── script_resetpassword.js
-│   ├── script_listallproducts.js
-│   ├── script_addproduct.js
-│   └── script_editproducts.js
-└── styles/
-    └── global.css
-```
-
----
-
-## Como Rodar
-
-O frontend é servido pelo backend. Siga as instruções do repositório [crud-springboot](https://github.com/seu-usuario/crud-springboot) para subir a API.
-
-Com o backend rodando, acesse diretamente:
+## Estrutura
 
 ```
-https://localhost:8443/login.html
+angular/src/
+├── environments/          apiUrl por ambiente
+└── app/
+    ├── core/              services, models, guards, interceptor HTTP
+    ├── layout/            modelos de tela: StoreShell, AuthShell, PanelShell, CenteredShell
+    ├── shared/ui/         AlertMessage, Badge, EmptyState, TableResponsive
+    └── features/          uma pasta por área (loja, carrinho, checkout, auth, admin...)
 ```
 
-Na primeira vez, o navegador exibirá um aviso de certificado autoassinado. Clique em **"Avançar"** para aceitar e continuar.
+Os *shells* são os modelos de tela reutilizados por todas as páginas: cada tela
+compõe um shell em vez de repetir o cabeçalho e o container.
 
----
+## Como rodar
 
-## Configuração da URL do Backend
+Suba o backend (`crud-produtos`). Depois:
 
-A URL do backend está centralizada no arquivo `scripts/config.js`:
-
-```javascript
-// URL vazia = relativa (frontend servido pelo próprio Spring Boot)
-const BACKEND_URL = "";
+```bash
+cd angular
+npm install
+npm start
 ```
 
-### Quando usar URL relativa (padrão)
+Acesse `http://localhost:4200/loja`.
 
-Quando o Spring Boot serve o frontend (`https://localhost:8443/login.html`), mantenha `BACKEND_URL = ""`. Todas as chamadas de API serão relativas à mesma origem, sem cross-origin.
+Como o backend usa certificado autoassinado em dev, abra `https://localhost:8443`
+uma vez no navegador e aceite o certificado para que as chamadas funcionem.
 
-### Quando usar URL absoluta
+### Build
 
-Se quiser servir o frontend por um servidor separado (ex: Live Server, `npx serve`), edite `config.js`:
-
-```javascript
-// Perfil dev (HTTPS)
-const BACKEND_URL = "https://localhost:8443";
-
-// Perfil local (HTTP, sem SSL)
-const BACKEND_URL = "http://localhost:8080";
+```bash
+npm run build     # saída em angular/dist/loja-frontend
+npm test          # testes unitários (vitest)
 ```
 
-> Ao usar URL absoluta com HTTPS, acesse `https://localhost:8443` diretamente no navegador uma vez para aceitar o certificado antes de usar o frontend.
+O `environment.ts` de produção usa `apiUrl: ''` (mesma origem), pensado para o
+caso de servir o build pelo próprio Spring. O `environment.development.ts` aponta
+para `https://localhost:8443`.
 
----
-
-## Fluxo de Autenticação
-
-```
-login.html → (credenciais válidas) → 2fa.html → (código TOTP válido) → index.html
-```
-
-1. O usuário informa usuário e senha em `login.html`
-2. O backend valida as credenciais e armazena a sessão temporária
-3. O frontend redireciona para `2fa.html`
-4. O usuário informa o código de 6 dígitos do app autenticador (Google Authenticator, Authy, etc.)
-5. Após validação, a sessão é promovida e o usuário acessa `index.html`
-
-O estado de autenticação é rastreado via `localStorage` (`auth` e `auth_2fa`) e validado nas páginas protegidas.
+Consulte o README do backend para SQL de migração, `ADMIN_USERS` e credenciais
+Mercado Pago.

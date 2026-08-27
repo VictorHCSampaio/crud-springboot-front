@@ -1,4 +1,3 @@
-const AUTH_BASE_URL = BACKEND_URL;
 const REGISTER_URL = `/auth/register`;
 
 const registerForm = document.getElementById("registerForm");
@@ -13,26 +12,27 @@ registerForm.addEventListener("submit", async function (event) {
     const username = document.getElementById("usuario").value.trim();
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("senha").value;
+    const aceitePrivacidade = document.getElementById("aceitePrivacidade").checked;
 
-    const payload = { nome, username, email, password };
+    if (!aceitePrivacidade) {
+        registerMessage.textContent = "É necessário aceitar a Política de Privacidade.";
+        return;
+    }
+
+    const payload = { nome, username, email, password, aceitePrivacidade };
 
     try {
-        const response = await fetch(REGISTER_URL, {
+        const response = await apiFetch(REGISTER_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            credentials: "include",
             body: JSON.stringify(payload)
         });
 
         if (!response.ok) {
             if (response.status === 400 || response.status === 409) {
-                registerMessage.textContent = "Dados inválidos ou usuário já cadastrado.";
-                return;
-            }
-            if (response.status === 404) {
-                registerMessage.textContent = "Endpoint de cadastro não encontrado em localhost:8443.";
+                registerMessage.textContent = "Dados inválidos, consentimento ausente ou usuário já cadastrado.";
                 return;
             }
             registerMessage.textContent = "Não foi possível concluir o cadastro agora.";
@@ -41,6 +41,6 @@ registerForm.addEventListener("submit", async function (event) {
 
         window.location.href = "login.html?registered=true";
     } catch (error) {
-        registerMessage.textContent = "Backend indisponível em localhost:8443. Inicie a API e tente novamente.";
+        registerMessage.textContent = "Backend indisponível. Inicie a API e tente novamente.";
     }
 });

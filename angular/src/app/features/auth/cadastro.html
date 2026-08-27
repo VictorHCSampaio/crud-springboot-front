@@ -1,0 +1,50 @@
+<app-auth-shell titulo="Criar conta" subtitulo="Cadastre-se para comprar na loja">
+  <form class="login-form" [formGroup]="form" (ngSubmit)="cadastrar()">
+    <div class="form-group">
+      <label for="nome">Nome</label>
+      <input id="nome" formControlName="nome" type="text" placeholder="Digite seu nome" required />
+    </div>
+
+    <div class="form-group">
+      <label for="usuario">Usuário</label>
+      <input id="usuario" formControlName="username" type="text" placeholder="Digite um usuário" required />
+    </div>
+
+    <div class="form-group">
+      <label for="email">E-mail</label>
+      <input id="email" formControlName="email" type="email" placeholder="Digite seu e-mail" required />
+    </div>
+
+    <div class="form-group">
+      <label for="senha">Senha</label>
+      <input
+        id="senha"
+        formControlName="password"
+        type="password"
+        placeholder="Crie uma senha (mín. 8)"
+        required
+        minlength="8"
+      />
+    </div>
+
+    <div class="form-group consent-group">
+      <label class="consent-label">
+        <input id="aceitePrivacidade" formControlName="aceitePrivacidade" type="checkbox" required />
+        Li e aceito a
+        <a routerLink="/privacidade" target="_blank" class="auth-link">Política de Privacidade</a>
+        (LGPD).
+      </label>
+    </div>
+
+    <p class="login-message" aria-live="polite">{{ mensagem() }}</p>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus"></i> Cadastrar</button>
+  </form>
+
+  <p authLinks class="auth-link-wrapper">
+    Já tem conta?
+    <a routerLink="/login" class="auth-link">Entrar</a>
+  </p>
+  <p authLinks class="auth-link-wrapper">
+    <a routerLink="/loja" class="auth-link">Voltar à loja</a>
+  </p>
+</app-auth-shell>

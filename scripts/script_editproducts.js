@@ -1,5 +1,3 @@
-const API_BASE_URL = BACKEND_URL;
-
 async function editProduct(){
     const form = document.getElementById("edit");
     const data = new FormData(form);
@@ -9,16 +7,13 @@ async function editProduct(){
         formObject[key] = value;
     });
 
-    const apiUrl = `/produto/update`;
-
     async function sendFormData() {
         try {
-            const response = await fetch(apiUrl, {
+            const response = await apiFetch(`/produto/update`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                credentials: "include",
                 body: JSON.stringify(formObject)
             });
 
@@ -43,8 +38,7 @@ async function showForm(){
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
     console.log(params)
-    const url = `/produto/list/${id}`;
-    const dados = await fetch(url, {method: "GET", credentials: "include"});
+    const dados = await apiFetch(`/produto/list/${id}`, {method: "GET"});
     if(dados.status === 200){
             const product = await dados.json();
         let form = `
@@ -90,6 +84,8 @@ async function showForm(){
                 </div>
             </div>
     
+            ${campoImagemHtml(product.imagemUrl || "")}
+    
             <div class="form-actions">
                 <button type="button" class="btn btn-secondary" onclick="document.location.href='index.html';"><i class="fas fa-times"></i> Cancelar</button>
                 <button type="submit" class="btn btn-primary"><i class="fas fa-sync"></i> Atualizar</button>
@@ -97,6 +93,7 @@ async function showForm(){
         </form>
 `;
            document.getElementById("MainEditDiv").innerHTML = form;
+           ligarCampoImagem();
         }
 
 }

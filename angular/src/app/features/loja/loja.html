@@ -1,0 +1,45 @@
+<app-store-shell [termo]="q()">
+  <nav storeNav class="site-nav">
+    <div class="site-nav-inner">
+      <span class="site-location">
+        <i class="fas fa-map-marker-alt"></i> Navegue por categoria
+      </span>
+      <div class="nav-categories">
+        <button
+          type="button"
+          class="nav-category"
+          [class.is-active]="categoriaAtiva() === ''"
+          (click)="categoriaAtiva.set('')"
+        >
+          Ver tudo
+        </button>
+        @for (categoria of categorias(); track categoria) {
+          <button
+            type="button"
+            class="nav-category"
+            [class.is-active]="categoriaAtiva() === categoria"
+            (click)="categoriaAtiva.set(categoria)"
+          >
+            {{ categoria }}
+          </button>
+        }
+      </div>
+    </div>
+  </nav>
+
+  <h1 class="section-title">{{ titulo() }}</h1>
+
+  <p class="store-subtitle" [class.success-message]="sucesso()" aria-live="polite">
+    {{ mensagem() }}
+  </p>
+
+  <div class="product-grid">
+    @for (produto of produtosFiltrados(); track produto.id) {
+      <app-product-card [produto]="produto" (adicionar)="adicionar($event)" />
+    } @empty {
+      @if (carregado()) {
+        <app-empty-state [mensagem]="textoVazio()" />
+      }
+    }
+  </div>
+</app-store-shell>

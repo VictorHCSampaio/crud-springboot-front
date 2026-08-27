@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"/Users/victor/Library/CloudStorage/OneDrive-Pessoal/JAVA/crud-produtos\" && echo \"=== controllers ===\" && find src -name \"*Controller*.java\" 2>/dev/null && echo \"\" && echo \"=== entidades/dtos de produto ===\" && find src -iname \"*produto*.java\" -o -iname \"*product*.java\" 2>/dev/null | head; echo \"=== todas as classes \\(resumo\\) ===\" && find src/main/java -name \"*.java\" 2>/dev/null | sed \"s#src/main/java/##\" | sort)",
+      "Bash(python3 *)",
+      "Bash(node --check scripts/script_listallproducts.js)"
+    ]
+  }
+}

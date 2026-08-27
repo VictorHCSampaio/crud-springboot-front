@@ -1,0 +1,64 @@
+<app-auth-shell
+  titulo="Validação em 2 etapas"
+  icone="fa-shield-alt"
+  iconeTitulo="fa-shield-alt"
+  subtitulo="Informe o código de 6 dígitos do seu autenticador."
+>
+  <p class="login-subtitle" aria-label="Versão da interface">Versão 1.0.1</p>
+
+  <form class="login-form" (submit)="$event.preventDefault(); validar()">
+    <div class="form-group">
+      <label for="twoFaCode">Código TOTP</label>
+      <input
+        #campoCodigo
+        id="twoFaCode"
+        type="text"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="000000"
+        required
+        (input)="digitar(campoCodigo)"
+      />
+    </div>
+
+    <p class="login-message" [class.success-message]="sucesso()" aria-live="polite">
+      {{ mensagem() }}
+    </p>
+    <button type="submit" class="btn btn-primary" [disabled]="validando()">
+      @if (validando()) {
+        Validando...
+      } @else {
+        <i class="fas fa-check"></i> Validar código
+      }
+    </button>
+  </form>
+
+  <div class="twofa-setup">
+    <button type="button" class="btn btn-secondary" [disabled]="carregandoQr()" (click)="configurar()">
+      @if (carregandoQr()) {
+        Carregando QR...
+      } @else {
+        <i class="fas fa-qrcode"></i> Configurar autenticador (QR)
+      }
+    </button>
+    <div class="twofa-setup-result" [class.hidden]="!setupVisivel()">
+      <p class="login-subtitle">Escaneie o QR Code no app autenticador.</p>
+      @if (qrUrl()) {
+        <img [src]="qrUrl()" alt="QR Code para configurar 2FA" class="twofa-qr-image" />
+      } @else {
+        <img alt="QR Code para configurar 2FA" class="twofa-qr-image" />
+      }
+      <p class="twofa-secret"><strong>Secret:</strong> <span>{{ secret() }}</span></p>
+    </div>
+  </div>
+
+  <p authLinks class="auth-link-wrapper">
+    <button type="button" class="btn btn-secondary" [disabled]="saindo()" (click)="voltarAoLogin()">
+      @if (saindo()) {
+        Saindo...
+      } @else {
+        <i class="fas fa-arrow-left"></i> Voltar ao login
+      }
+    </button>
+  </p>
+</app-auth-shell>

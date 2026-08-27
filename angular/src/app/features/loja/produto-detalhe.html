@@ -1,0 +1,68 @@
+<app-store-shell>
+  <p style="margin-bottom: 1.25rem">
+    <a routerLink="/loja" class="auth-link"><i class="fas fa-arrow-left"></i> Voltar à loja</a>
+  </p>
+
+  <p class="login-message" [class.success-message]="sucesso()" aria-live="polite">
+    {{ mensagem() }}
+  </p>
+
+  @if (produto(); as p) {
+    <div class="product-detail">
+      <div class="product-detail-thumb">
+        @if (p.imagemUrl) {
+          <img [src]="p.imagemUrl" [alt]="p.descricao || 'Produto'" />
+        } @else {
+          <span>{{ inicial() }}</span>
+        }
+      </div>
+
+      <div class="product-detail-info">
+        <p class="product-detail-brand">{{ p.marca || 'Produto' }}</p>
+        <h2>{{ p.descricao || 'Produto' }}</h2>
+        <p class="product-stock" [class.in]="emEstoque()" [class.out]="!emEstoque()">
+          {{ emEstoque() ? 'Em estoque' : 'Indisponível' }}
+        </p>
+        <p class="product-detail-price">
+          {{ preco() }}
+          <span class="pix" style="font-size: 0.9rem; color: var(--text-light); font-weight: 600">
+            no PIX
+          </span>
+        </p>
+        <p class="product-installment">{{ parcelamento() }}</p>
+
+        <ul class="product-specs">
+          @for (spec of especificacoes(); track spec.rotulo) {
+            <li>
+              <span class="spec-label">{{ spec.rotulo }}</span>
+              <span class="spec-value">{{ spec.valor }}</span>
+            </li>
+          }
+        </ul>
+
+        <div class="product-buy-row">
+          <div class="form-group">
+            <label for="qty">Quantidade</label>
+            <input
+              #qty
+              id="qty"
+              type="number"
+              min="1"
+              [max]="estoque() || 1"
+              [value]="quantidade()"
+              (input)="definirQuantidade(qty)"
+            />
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="!emEstoque()"
+            (click)="adicionar()"
+          >
+            <i class="fas fa-cart-plus"></i> Adicionar ao carrinho
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</app-store-shell>

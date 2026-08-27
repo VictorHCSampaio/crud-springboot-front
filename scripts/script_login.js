@@ -1,16 +1,31 @@
 const AUTH_KEY = "auth";
-const AUTH_BASE_URL = BACKEND_URL;
 const LOGIN_URL = `/auth/login`;
 
+const urlParams = new URLSearchParams(window.location.search);
+const redirectTarget = urlParams.get("redirect");
+
+function postLoginPath() {
+    if (redirectTarget && !redirectTarget.startsWith("http")) {
+        return `2fa.html?redirect=${encodeURIComponent(redirectTarget)}`;
+    }
+    return "2fa.html";
+}
+
+function afterFullAuthPath() {
+    if (redirectTarget && !redirectTarget.startsWith("http")) {
+        return redirectTarget;
+    }
+    return "loja.html";
+}
+
 if (localStorage.getItem("auth_2fa") === "true") {
-    window.location.href = "index.html";
+    window.location.href = afterFullAuthPath();
 } else if (localStorage.getItem(AUTH_KEY) === "true") {
-    window.location.href = "2fa.html";
+    window.location.href = postLoginPath();
 }
 
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
-const urlParams = new URLSearchParams(window.location.search);
 
 if (urlParams.get("registered") === "true") {
     loginMessage.textContent = "Conta criada com sucesso. Faça login para continuar.";
@@ -30,12 +45,11 @@ loginForm.addEventListener("submit", async function (event) {
     const payload = { username, password };
 
     try {
-        const response = await fetch(LOGIN_URL, {
+        const response = await apiFetch(LOGIN_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            credentials: "include",
             body: JSON.stringify(payload)
         });
 
@@ -44,18 +58,15 @@ loginForm.addEventListener("submit", async function (event) {
                 loginMessage.textContent = "Usuário ou senha inválidos.";
                 return;
             }
-            if (response.status === 404) {
-                loginMessage.textContent = "Endpoint de login não encontrado em localhost:8443.";
-                return;
-            }
             loginMessage.textContent = "Não foi possível autenticar no momento. Tente novamente.";
             return;
         }
 
         localStorage.setItem(AUTH_KEY, "true");
         localStorage.removeItem("auth_2fa");
-        window.location.href = "2fa.html";
+        localStorage.removeItem("auth_role");
+        window.location.href = postLoginPath();
     } catch (error) {
-        loginMessage.textContent = "Backend indisponível em localhost:8443. Inicie a API e tente novamente.";
+        loginMessage.textContent = "Backend indisponível. Inicie a API e tente novamente.";
     }
 });

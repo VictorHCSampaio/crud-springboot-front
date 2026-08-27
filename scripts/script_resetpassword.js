@@ -1,6 +1,5 @@
-const AUTH_BASE_URL = `/auth`;
-const REQUEST_URL = `/password-reset/request`;
-const CONFIRM_URL = `/password-reset/confirm`;
+const REQUEST_URL = `/auth/password-reset/request`;
+const CONFIRM_URL = `/auth/password-reset/confirm`;
 
 const requestForm = document.getElementById("resetRequestForm");
 const confirmForm = document.getElementById("resetConfirmForm");
@@ -18,12 +17,11 @@ requestForm.addEventListener("submit", async function (event) {
     const payload = { email };
 
     try {
-        const response = await fetch(REQUEST_URL, {
+        const response = await apiFetch(REQUEST_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            credentials: "include",
             body: JSON.stringify(payload)
         });
 
@@ -66,12 +64,11 @@ confirmForm.addEventListener("submit", async function (event) {
     const payload = { token, newPassword };
 
     try {
-        const response = await fetch(CONFIRM_URL, {
+        const response = await apiFetch(CONFIRM_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            credentials: "include",
             body: JSON.stringify(payload)
         });
 

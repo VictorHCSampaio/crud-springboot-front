@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" href="./images/logo.jpg">
     <title>Criar Conta</title>
     <link rel="stylesheet" href="styles/global.css">
 </head>
@@ -10,7 +11,7 @@
 <div class="login-card">
     <div class="page-logo"><i class="fas fa-box-open"></i></div>
     <h1>Criar conta</h1>
-    <p class="login-subtitle">Cadastre-se para acessar o sistema</p>
+    <p class="login-subtitle">Cadastre-se para comprar na loja</p>
 
     <form id="registerForm" class="login-form">
         <div class="form-group">
@@ -30,7 +31,14 @@
 
         <div class="form-group">
             <label for="senha">Senha</label>
-            <input id="senha" name="senha" type="password" placeholder="Crie uma senha" required>
+            <input id="senha" name="senha" type="password" placeholder="Crie uma senha (mín. 8)" required minlength="8">
+        </div>
+
+        <div class="form-group consent-group">
+            <label class="consent-label">
+                <input id="aceitePrivacidade" name="aceitePrivacidade" type="checkbox" required>
+                Li e aceito a <a href="privacidade.html" target="_blank" class="auth-link">Política de Privacidade</a> (LGPD).
+            </label>
         </div>
 
         <p id="registerMessage" class="login-message" aria-live="polite"></p>
@@ -40,6 +48,9 @@
     <p class="auth-link-wrapper">
         Já tem conta?
         <a href="login.html" class="auth-link">Entrar</a>
+    </p>
+    <p class="auth-link-wrapper">
+        <a href="loja.html" class="auth-link">Voltar à loja</a>
     </p>
 </div>
 

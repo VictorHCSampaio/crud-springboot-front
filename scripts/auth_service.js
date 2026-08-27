@@ -1,36 +1,45 @@
-const AUTH_BASE_URL = BACKEND_URL;
 const AUTH_KEY = "auth";
 const AUTH_2FA_KEY = "auth_2fa";
+const AUTH_ROLE_KEY = "auth_role";
 
 async function get2FASetup() {
-    const response = await fetch(`/auth/2fa/setup`, {
-        method: "POST",
-        credentials: "include"
+    return apiFetch(`/auth/2fa/setup`, {
+        method: "POST"
     });
-
-    return response;
 }
 
 async function verify2FA(code) {
-    const response = await fetch(`/auth/2fa/verify`, {
+    return apiFetch(`/auth/2fa/verify`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        credentials: "include",
         body: JSON.stringify({ code: Number(code) })
     });
-
-    return response;
 }
 
 async function signout() {
-    const response = await fetch(`/auth/signout`, {
-        method: "POST",
-        credentials: "include"
+    return apiFetch(`/auth/signout`, {
+        method: "POST"
     });
+}
 
-    return response;
+async function fetchMe() {
+    const response = await apiFetch(`/auth/me`, {
+        method: "GET"
+    });
+    if (!response.ok) {
+        return null;
+    }
+    return response.json();
+}
+
+async function refreshAuthProfile() {
+    const me = await fetchMe();
+    if (me && me.role) {
+        localStorage.setItem(AUTH_ROLE_KEY, me.role);
+    }
+    return me;
 }
 
 function hasPrimaryAuth() {
@@ -41,6 +50,10 @@ function hasFullAuth() {
     return localStorage.getItem(AUTH_2FA_KEY) === "true";
 }
 
+function isAdmin() {
+    return localStorage.getItem(AUTH_ROLE_KEY) === "ADMIN";
+}
+
 function markFullAuth() {
     localStorage.setItem(AUTH_2FA_KEY, "true");
 }
@@ -48,15 +61,49 @@ function markFullAuth() {
 function clearAuthState() {
     localStorage.removeItem(AUTH_KEY);
     localStorage.removeItem(AUTH_2FA_KEY);
+    localStorage.removeItem(AUTH_ROLE_KEY);
 }
 
-function requireFullAuth() {
+function getPostAuthRedirect(defaultPath = "loja.html") {
+    const params = new URLSearchParams(window.location.search);
+    const redirect = params.get("redirect");
+    if (redirect && !redirect.startsWith("http") && !redirect.includes("://")) {
+        return redirect;
+    }
+    return defaultPath;
+}
+
+function requireFullAuth(redirectBack) {
     if (!hasPrimaryAuth()) {
-        window.location.href = "login.html";
-        return;
+        const target = redirectBack || window.location.pathname.split("/").pop() || "loja.html";
+        window.location.href = `login.html?redirect=${encodeURIComponent(target)}`;
+        return false;
     }
 
     if (!hasFullAuth()) {
-        window.location.href = "2fa.html";
+        const target = redirectBack || window.location.pathname.split("/").pop() || "loja.html";
+        window.location.href = `2fa.html?redirect=${encodeURIComponent(target)}`;
+        return false;
     }
+
+    return true;
+}
+
+async function requireAdmin() {
+    if (!requireFullAuth("index.html")) {
+        return false;
+    }
+
+    const me = await refreshAuthProfile();
+    if (!me || me.role !== "ADMIN") {
+        window.location.href = "loja.html";
+        return false;
+    }
+    return true;
+}
+
+async function deleteOwnAccount() {
+    return apiFetch(`/auth/me`, {
+        method: "DELETE"
+    });
 }

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" href="./images/logo.jpg">
+    <title>Dona Bonita</title>
+    <link rel="stylesheet" href="styles/global.css">
+    <script src="scripts/config.js"></script>
+    <script src="scripts/auth_service.js"></script>
+    <script src="scripts/cart_service.js"></script>
+    <script src="scripts/site_header.js"></script>
+</head>
+<body class="store-page">
+<div id="siteHeader"></div>
+
+<nav class="site-nav">
+    <div class="site-nav-inner">
+        <span class="site-location"><i class="fas fa-map-marker-alt"></i> Navegue por categoria</span>
+        <div class="nav-categories" id="navCategories"></div>
+    </div>
+</nav>
+
+<main class="store-main">
+    <h1 class="section-title" id="storeTitle">Nossos produtos</h1>
+    <p id="storeMessage" class="store-subtitle" aria-live="polite"></p>
+    <div id="productGrid" class="product-grid"></div>
+</main>
+
+<script src="scripts/script_loja.js"></script>
+</body>
+</html>

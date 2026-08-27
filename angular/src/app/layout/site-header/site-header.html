@@ -1,0 +1,48 @@
+<header class="site-header">
+  <div class="site-topbar">
+    <a routerLink="/loja" class="site-brand">
+      <img src="logo.jpg" width="50" alt="Dona Bonita" />
+    </a>
+
+    @if (busca()) {
+      <form class="site-search" role="search" (submit)="buscar($event)">
+        <input
+          type="search"
+          placeholder="Buscar produtos, marcas..."
+          aria-label="Buscar"
+          [value]="termoBusca()"
+          (input)="termoBusca.set($any($event.target).value)"
+        />
+        <button type="submit" aria-label="Buscar"><i class="fas fa-search"></i></button>
+      </form>
+    }
+
+    <div class="site-actions">
+      <a routerLink="/carrinho" class="site-action" aria-label="Carrinho">
+        <i class="fas fa-shopping-cart"></i>
+        <span>Carrinho</span>
+        <span class="cart-badge">{{ cart.quantidade() }}</span>
+      </a>
+
+      @if (auth.fullAuth()) {
+        <a routerLink="/meus-pedidos" class="site-action">
+          <i class="fas fa-receipt"></i> <span>Meus pedidos</span>
+        </a>
+
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" class="site-action">
+            <i class="fas fa-cog"></i> <span>Admin</span>
+          </a>
+        }
+
+        <button type="button" class="site-action" (click)="sair()">
+          <i class="fas fa-sign-out-alt"></i> <span>Sair</span>
+        </button>
+      } @else {
+        <a routerLink="/login" class="site-action">
+          <i class="fas fa-user"></i> <span>Entrar</span>
+        </a>
+      }
+    </div>
+  </div>
+</header>

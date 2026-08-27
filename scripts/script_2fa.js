@@ -12,8 +12,12 @@ if (!hasPrimaryAuth()) {
     window.location.href = "login.html";
 }
 
+function afterAuthRedirect() {
+    return getPostAuthRedirect("loja.html");
+}
+
 if (hasFullAuth()) {
-    window.location.href = "index.html";
+    window.location.href = afterAuthRedirect();
 }
 
 function setMessage(message, isSuccess) {
@@ -64,7 +68,12 @@ twoFaForm.addEventListener("submit", async function (event) {
 
         if (response.ok) {
             markFullAuth();
-            window.location.href = "index.html";
+            try {
+                await refreshAuthProfile();
+            } catch (e) {
+                console.error(e);
+            }
+            window.location.href = afterAuthRedirect();
             return;
         }
 

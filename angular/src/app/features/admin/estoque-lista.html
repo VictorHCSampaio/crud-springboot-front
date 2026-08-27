@@ -1,0 +1,96 @@
+<app-panel-shell titulo="Estoque de Produtos (Admin)" icone="fa-cube" logo="fa-cube">
+  <a acoes routerLink="/loja" class="btn btn-secondary"><i class="fas fa-store"></i> Loja</a>
+  <a acoes routerLink="/admin/usuarios" class="btn btn-secondary">
+    <i class="fas fa-users-cog"></i> Usuários
+  </a>
+  <a acoes routerLink="/admin/produtos/novo" class="btn btn-primary">
+    <i class="fas fa-plus"></i> Novo Produto
+  </a>
+  <button acoes type="button" class="btn btn-secondary" (click)="sair()">
+    <i class="fas fa-sign-out-alt"></i> Sair
+  </button>
+
+  <form class="search-area" (submit)="$event.preventDefault(); consultarId(campoId)">
+    <input #campoId type="number" name="id" placeholder="Buscar por ID..." required />
+    <button type="submit" class="btn btn-secondary"><i class="fas fa-search"></i> Buscar</button>
+    <button type="button" class="btn btn-secondary" (click)="listarTodos()">
+      <i class="fas fa-redo"></i> Limpar
+    </button>
+  </form>
+
+  @if (aviso()) {
+    <h3
+      style="text-align: center; margin-top: 2rem"
+      [style.color]="avisoErro() ? 'var(--danger)' : '#64748b'"
+      aria-live="polite"
+    >
+      {{ aviso() }}
+    </h3>
+  }
+
+  @if (visiveis().length) {
+    <app-table-responsive>
+      <table>
+        <thead>
+          <tr>
+            <th class="cor">id</th>
+            <th class="cor">Foto</th>
+            <th class="cor">Descrição</th>
+            <th class="cor">Preço</th>
+            <th class="cor">Categoria</th>
+            <th class="cor">Quantidade de estoque</th>
+            <th class="cor">Fornecedor</th>
+            <th class="cor">Tipo</th>
+            <th class="cor">Quantidade de entrada</th>
+            <th class="cor">Marca</th>
+            <th class="cor">Cor</th>
+            <th class="cor">Editar</th>
+            <th class="cor">Remover</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (produto of visiveis(); track produto.id) {
+            <tr>
+              <td class="cor">{{ produto.id }}</td>
+              <td class="center-img">
+                @if (produto.imagemUrl) {
+                  <img class="table-thumb" [src]="produto.imagemUrl" [alt]="produto.descricao" />
+                } @else {
+                  <i class="fas fa-image" style="color: #cbd5e1"></i>
+                }
+              </td>
+              <td class="cor">{{ produto.descricao }}</td>
+              <td class="cor">{{ produto.preco }}</td>
+              <td class="cor">{{ produto.categoria }}</td>
+              <td class="cor">{{ produto.qtd_estoque }}</td>
+              <td class="cor">{{ produto.fornecedor }}</td>
+              <td class="cor">{{ produto.tipo }}</td>
+              <td class="cor">{{ produto.qtd_entrada }}</td>
+              <td class="cor">{{ produto.marca }}</td>
+              <td class="cor">{{ produto.cor }}</td>
+              <td class="center-img">
+                <a
+                  [routerLink]="['/admin/produtos', produto.id, 'editar']"
+                  class="btn btn-primary"
+                  style="padding: 0.5rem 0.75rem"
+                >
+                  <i class="fas fa-pencil-alt"></i>
+                </a>
+              </td>
+              <td class="center-img">
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  style="padding: 0.5rem 0.75rem"
+                  (click)="confirmarDelete(produto.id)"
+                >
+                  <i class="fas fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-table-responsive>
+  }
+</app-panel-shell>

@@ -1,5 +1,3 @@
-const API_BASE_URL = BACKEND_URL;
-
 function clearTextFields(){
     document.getElementById("descricao").value = "";
     document.getElementById("preco").value = "";
@@ -10,6 +8,7 @@ function clearTextFields(){
     document.getElementById("qtd_entrada").value = "";
     document.getElementById("marca").value = "";
     document.getElementById("cor").value = "";
+    document.getElementById("imagemUrl").value = "";
 }
 
 
@@ -17,14 +16,12 @@ async function addProduct(){
     const formE1 = document.querySelector("#formadd");
     const formData = new FormData(formE1);
     const product = Object.fromEntries(formData);
-    const url = `/produto/add`;
     const option = {
         method : 'POST',
         headers : {'Content-Type': 'application/json'},
-        credentials: "include",
         body : JSON.stringify(product)
     }
-    const result = await fetch(url, option);
+    const result = await apiFetch(`/produto/add`, option);
     if(result.status === 201){
         clearTextFields();
         alert('Cadastrado com sucesso');
@@ -34,3 +31,7 @@ async function addProduct(){
         alert('Erro ao cadastrar')
     }
 }
+
+// O campo de foto é montado por JS para ficar igual ao da tela de edição.
+document.getElementById("campoImagem").innerHTML = campoImagemHtml();
+ligarCampoImagem();

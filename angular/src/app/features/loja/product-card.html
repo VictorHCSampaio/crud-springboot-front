@@ -1,0 +1,41 @@
+<article class="product-card">
+  <div class="product-thumb">
+    @if (produto().imagemUrl) {
+      <img class="thumb-img" [src]="produto().imagemUrl" [alt]="titulo()" loading="lazy" />
+    } @else {
+      <span class="thumb-initial">{{ inicial() }}</span>
+    }
+    @if (produto().categoria) {
+      <span class="product-tag">{{ produto().categoria }}</span>
+    }
+    <button
+      type="button"
+      class="wishlist-btn"
+      [class.is-active]="favorito()"
+      aria-label="Favoritar"
+      (click)="favorito.set(!favorito())"
+    >
+      <i class="fas fa-heart"></i>
+    </button>
+  </div>
+
+  <p class="product-brand">{{ marca() }}</p>
+  <p class="product-title">{{ titulo() }}</p>
+  <p class="product-stock" [class.in]="emEstoque()" [class.out]="!emEstoque()">
+    {{ emEstoque() ? 'Em estoque' : 'Indisponível' }}
+  </p>
+  <p class="product-price">{{ preco() }}<span class="pix">no PIX</span></p>
+  <p class="product-installment">{{ parcelamento() }}</p>
+
+  <div class="product-actions">
+    <button
+      type="button"
+      class="btn btn-outline"
+      [disabled]="!emEstoque()"
+      (click)="adicionar.emit(produto())"
+    >
+      <i class="fas fa-shopping-bag"></i> Comprar
+    </button>
+    <a class="btn btn-secondary" [routerLink]="['/produto', produto().id]">Ver detalhes</a>
+  </div>
+</article>
